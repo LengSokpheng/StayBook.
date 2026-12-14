@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AdminController;
+use App\Http\Controllers\Api\AiChatController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\PropertyController;
@@ -13,6 +14,8 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::get('/properties', [PropertyController::class, 'index']);
 Route::get('/properties/featured', [PropertyController::class, 'featured']);
 Route::get('/properties/{slug}', [PropertyController::class, 'show']);
+
+Route::post('/ai/chat', [AiChatController::class, 'chat']);
 
 // Authenticated user endpoints
 Route::middleware('auth:sanctum')->group(function () {
