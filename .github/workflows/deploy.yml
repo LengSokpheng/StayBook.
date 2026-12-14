@@ -1,0 +1,28 @@
+name: Deploy StayBook
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            cd /www/wwwroot/StayBook.developerkh.tech
+            git pull origin main
+            cd /www/wwwroot/StayBook.developerkh.tech/frontend
+            chattr -i dist/.user.ini 2>/dev/null || true
+            rm -rf dist
+            npm run build
+            chown -R www:www dist
+            cd /www/wwwroot/StayBook.developerkh.tech/backend
+            php artisan migrate --force
+            php artisan optimize:clear
+            chown -R www:www storage bootstrap/cache
