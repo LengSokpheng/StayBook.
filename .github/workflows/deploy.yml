@@ -15,14 +15,37 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
           script: |
+            set -euo pipefail
+
+            # Load Node/npm from nvm or aaPanel if not in non-interactive PATH
+            export NVM_DIR="${HOME:-/root}/.nvm"
+            if [ -s "$NVM_DIR/nvm.sh" ]; then
+              . "$NVM_DIR/nvm.sh"
+            fi
+            for d in /www/server/nodejs/*/bin; do
+              if [ -d "$d" ]; then
+                export PATH="$d:$PATH"
+              fi
+            done
+
             cd /www/wwwroot/StayBook.developerkh.tech
-            git pull origin main
+            git fetch origin main
+            git reset --hard origin/main
+
             cd /www/wwwroot/StayBook.developerkh.tech/frontend
+            rm -rf dist_new
+            npx vite build --outDir dist_new
+            test -f dist_new/index.html
+
             chattr -i dist/.user.ini 2>/dev/null || true
-            rm -rf dist
-            npm run build
+            mkdir -p dist
+            rm -rf dist/assets
+            cp -a dist_new/. dist/
+            rm -rf dist_new
             chown -R www:www dist
+
             cd /www/wwwroot/StayBook.developerkh.tech/backend
+            mkdir -p storage/logs storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache
             php artisan migrate --force
             php artisan optimize:clear
             chown -R www:www storage bootstrap/cache

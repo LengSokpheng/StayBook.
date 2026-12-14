@@ -2,6 +2,11 @@ backend/vendor/
 backend/node_modules/
 backend/.env
 backend/storage/*.key
+backend/storage/logs/*.log
+backend/storage/framework/views/*.php
+backend/storage/framework/cache/data/
+backend/storage/framework/sessions/*
+!backend/storage/framework/sessions/.gitignore
 backend/bootstrap/cache/*.php
 
 frontend/node_modules/
